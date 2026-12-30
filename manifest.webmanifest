@@ -1,1 +1,1 @@
-{"name":"ONTIME","short_name":"ONTIME","start_url":"./","scope":"./","display":"standalone","background_color":"#f6f5f1","theme_color":"#f6f5f1","description":"Clinical findings, facial morphology and a reference database."}
+{"name":"ONTIME","short_name":"ONTIME","start_url":"./","scope":"./","display":"standalone","background_color":"#f6f5f1","theme_color":"#f6f5f1","description":"Clinical findings, facial morphology and a reference database.","icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
