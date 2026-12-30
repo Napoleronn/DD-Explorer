@@ -98,6 +98,12 @@
 .milestone-controls select{min-width:130px}
 .milestone-age-message{grid-column:3!important;grid-row:1!important;justify-self:end;align-self:center;text-align:right;min-width:0}
 .milestone>.dev-interpretation,.milestone>.percentile-missing{grid-column:1/-1!important;grid-row:auto}
+
+/* Clearer, accessible visual distinction for developmental interpretation. */
+.dev-interpretation{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:9px;font-weight:600;background:#e4f4df;color:#205c2b;border:1px solid #a8d59e}
+.dev-interpretation:not(.abnormal)::before{content:"✓";font-size:1.2em;line-height:1;font-weight:800;flex:0 0 auto}
+.dev-interpretation.abnormal{background:#ffe5e2;color:#a51e16;border:1px solid #f08a80}
+.dev-interpretation.abnormal::before{content:"!";display:inline-flex;align-items:center;justify-content:center;flex:0 0 1.45em;width:1.45em;height:1.45em;border-radius:50%;background:#d9271c;color:#fff;font-size:1.35em;line-height:1;font-weight:900}
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="17" r="11"/><path d="M16 10v7l5 3M12 2h8M16 2v4"/></svg></div><div><h1>ONTIME</h1><small>Clinical findings · Facial morphology · References</small></div></div><div class="actions"><button class="btn" id="resetBtn">New case</button><button class="btn" id="exportBtn">Export case</button></div></header>
