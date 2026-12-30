@@ -30,10 +30,15 @@
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);background:#293633;color:white;padding:10px 15px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:20;font-size:13px}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:1050px){.layout{grid-template-columns:1fr 1fr}.diff-panel{grid-column:1/-1;min-height:440px}.diff-content{min-height:280px}.body-stage{min-height:410px}.body-svg{height:390px}}
 @media(max-width:680px){.shell{padding:14px 12px 30px}.layout{grid-template-columns:1fr;gap:12px}.left{display:contents}.patient-panel{order:1}.body-panel{order:2}.findings-panel{order:3}.diff-panel{order:4;grid-column:auto;min-height:390px}.panel{padding:19px;border-radius:17px}.body-stage{min-height:360px}.body-svg{height:345px}.diff-content{min-height:260px}.brand h1{font-size:18px}}
+
+.tabs{display:flex;gap:8px;margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:10px}.tab{border:1px solid var(--line);background:#fff;color:#626a67;border-radius:10px;padding:9px 15px}.tab.active{background:var(--dark);color:#fff;border-color:var(--dark)}
+.database{display:none}.database.active{display:block}.database-grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:18px}.db-form{display:flex;flex-direction:column;gap:13px}.db-form label{display:flex;flex-direction:column;gap:6px;color:var(--muted)}.db-form input,.db-form textarea,.db-form select{width:100%;border:1px solid #deded8;border-radius:11px;padding:11px 13px;background:#fff;color:var(--ink)}.db-form textarea{min-height:145px;resize:vertical}.db-item{border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:10px}.db-item h3{margin:0 0 4px;font-size:17px}.db-item small{color:var(--muted)}.symptoms{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.symptom{background:var(--soft);color:#536b64;border-radius:18px;padding:5px 9px;font-size:12px}.db-actions{display:flex;gap:6px;justify-content:flex-end}.db-empty{color:var(--muted);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:14px}.db-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.db-top h2{font:24px Georgia,serif;font-weight:400;margin:0}.db-count{font-size:12px;color:var(--muted)}
+@media(max-width:760px){.database-grid{grid-template-columns:1fr}}
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo">✳</div><div><h1>DD Explorer</h1><small>Clinical findings · Differential diagnosis</small></div></div><div class="actions"><button class="btn" id="resetBtn">New case</button><button class="btn" id="exportBtn">Export case</button></div></header>
-<div class="layout">
+<nav class="tabs" aria-label="Main sections"><button class="tab active" data-tab="case">Clinical case</button><button class="tab" data-tab="database">Reference database</button></nav>
+<div class="layout" id="caseView">
 <section class="left">
 <div class="panel patient-panel"><div class="head"><span class="kicker">PATIENT</span></div><div class="patient-grid">
 <label class="field">Age<input id="age" type="number" min="0" step="any" placeholder="Age"></label>
@@ -63,11 +68,12 @@
 <div class="other-buttons"><button data-region="Skin">Skin</button><button data-region="Joints & muscles">Joints & muscles</button><button data-region="Eyes">Eyes</button><button data-region="Ears">Ears</button><button data-region="General & systemic">General & systemic</button></div>
 </section>
 <section class="panel diff-panel"><div class="head"><span class="kicker">DIFFERENTIAL</span><span class="kicker">—</span></div><div class="diff-content"><div class="diff-empty"><h2>Differential not established</h2><p>Record a finding to prepare the clinical picture. A diagnostic database is not connected yet, so disease matching and ranking are not active.</p><span class="status">DATABASE NOT CONNECTED</span></div></div><div class="foot">Prototype mode · No diagnostic suggestions are generated.</div></section>
-</div></main>
+</div>
+<section class="database" id="databaseView"><div class="db-top"><div><h2>Reference database</h2><div class="foot">Build your own disease–symptom reference base. No diagnostic matching is active.</div></div><span class="db-count" id="dbCount">0 CONDITIONS</span></div><div class="database-grid"><div class="panel"><div class="head"><span class="kicker" id="dbFormTitle">ADD DISEASE / SYNDROME</span></div><form class="db-form" id="dbForm"><label>Disease or syndrome name<input id="dbName" required placeholder="e.g. CODAS syndrome"></label><label>Category (optional)<input id="dbCategory" placeholder="e.g. Genetic / metabolic"></label><label>Associated symptoms and findings<textarea id="dbSymptoms" placeholder="Enter one symptom or finding per line&#10;e.g. Cataracts&#10;Sensorineural hearing loss&#10;Skeletal abnormalities"></textarea></label><div class="actions"><button type="button" class="btn" id="dbCancel" style="display:none">Cancel</button><button class="btn primary" type="submit" id="dbSave">Add to database</button></div></form></div><div class="panel"><div class="head"><span class="kicker">SAVED CONDITIONS</span><input id="dbSearch" placeholder="Search diseases or symptoms" style="max-width:250px;border:1px solid var(--line);border-radius:9px;padding:8px 10px"></div><div id="dbList"><div class="db-empty">No conditions added yet. Add a disease or syndrome to start building your reference base.</div></div></div></div></section></main>
 <div class="modal-backdrop" id="modal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><h2 id="modalTitle">Record a finding</h2><p id="modalRegion">Selected region</p><textarea id="findingText" placeholder="Describe the symptom, sign or observation…"></textarea><div class="modal-actions"><button class="btn" id="cancelModal">Cancel</button><button class="btn primary" id="saveFinding">Add finding</button></div></div></div><div class="toast" id="toast"></div>
 <script>
 (()=>{'use strict';
-const KEY='dd-explorer-case-v1';let state={age:'',ageUnit:'years',sex:'',diagnoses:[],findings:[]},activeRegion='',editingId=null;
+const KEY='dd-explorer-case-v1',DBKEY='dd-explorer-reference-v1';let database=[];let dbEditing=null;let state={age:'',ageUnit:'years',sex:'',diagnoses:[],findings:[]},activeRegion='',editingId=null;
 const $=id=>document.getElementById(id);
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&typeof x==='object')state={...state,...x}}catch(e){}}
 function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
@@ -91,6 +97,20 @@ $('diagnosisTags').addEventListener('click',e=>{const b=e.target.closest('[data-
 ['age','ageUnit','sex'].forEach(id=>$(id).addEventListener('change',()=>{state[id]=$(id).value;persist()}));
 $('resetBtn').onclick=()=>{if(confirm('Start a new case? This clears the current case from this browser.')){state={age:'',ageUnit:'years',sex:'',diagnoses:[],findings:[]};persist();render();toast('New case started')}};
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'DD Explorer',version:1,exportedAt:new Date().toISOString(),case:state},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='dd-explorer-case.json';a.click();URL.revokeObjectURL(url)};
-load();render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+function loadDatabase(){try{const d=JSON.parse(localStorage.getItem(DBKEY));if(Array.isArray(d))database=d}catch(e){}}
+function saveDatabase(){localStorage.setItem(DBKEY,JSON.stringify(database))}
+function renderDatabase(){
+const q=$('dbSearch').value.trim().toLowerCase();const rows=database.filter(d=>(d.name+' '+d.category+' '+d.symptoms.join(' ')).toLowerCase().includes(q));
+$('dbCount').textContent=database.length+' CONDITIONS';
+$('dbList').innerHTML=rows.length?rows.map(d=>'<article class="db-item"><h3>'+esc(d.name)+'</h3>'+(d.category?'<small>'+esc(d.category)+'</small>':'')+'<div class="symptoms">'+d.symptoms.map(s=>'<span class="symptom">'+esc(s)+'</span>').join('')+'</div><div class="db-actions"><button class="btn" data-db-edit="'+d.id+'">Edit</button><button class="btn" data-db-delete="'+d.id+'">Delete</button></div></article>').join(''):'<div class="db-empty">'+(database.length?'No matching conditions.':'No conditions added yet. Add a disease or syndrome to start building your reference base.')+'</div>';
+}
+function resetDbForm(){dbEditing=null;$('dbForm').reset();$('dbFormTitle').textContent='ADD DISEASE / SYNDROME';$('dbSave').textContent='Add to database';$('dbCancel').style.display='none'}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('caseView').style.display=b.dataset.tab==='case'?'grid':'none';$('databaseView').classList.toggle('active',b.dataset.tab==='database');if(b.dataset.tab==='database')renderDatabase()}));
+$('dbForm').addEventListener('submit',e=>{e.preventDefault();const name=$('dbName').value.trim();if(!name)return;const symptoms=[...new Set($('dbSymptoms').value.split(/\n|;/).map(s=>s.trim()).filter(Boolean))];if(dbEditing){const d=database.find(x=>x.id===dbEditing);if(d)Object.assign(d,{name,category:$('dbCategory').value.trim(),symptoms})}else database.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,category:$('dbCategory').value.trim(),symptoms});saveDatabase();resetDbForm();renderDatabase();toast('Reference entry saved')});
+$('dbCancel').onclick=resetDbForm;$('dbSearch').addEventListener('input',renderDatabase);
+$('dbList').addEventListener('click',e=>{const edit=e.target.closest('[data-db-edit]'),del=e.target.closest('[data-db-delete]');if(edit){const d=database.find(x=>x.id===edit.dataset.dbEdit);if(d){dbEditing=d.id;$('dbName').value=d.name;$('dbCategory').value=d.category;$('dbSymptoms').value=d.symptoms.join('\n');$('dbFormTitle').textContent='EDIT DISEASE / SYNDROME';$('dbSave').textContent='Save changes';$('dbCancel').style.display='inline-block';$('dbName').focus()}}if(del){const d=database.find(x=>x.id===del.dataset.dbDelete);if(d&&confirm('Delete '+d.name+' from the reference database?')){database=database.filter(x=>x.id!==d.id);saveDatabase();renderDatabase();toast('Reference entry deleted')}}});
+
+load();render();loadDatabase();renderDatabase();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
 </script></body></html>
