@@ -50,6 +50,23 @@
   .milestone-controls{grid-column:1;grid-row:2;justify-content:flex-start}
   .milestone-top>.milestone-age-tag{grid-column:1;grid-row:3;justify-self:start}
 }
+
+/* Keep the response selector immediately beside the milestone question;
+   place the age guidance on a separate line below the question. */
+.milestone{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:8px;align-items:start}
+.milestone-top{display:contents}
+.milestone-top>div:first-child{grid-column:1;grid-row:1}
+.milestone-controls{grid-column:2;grid-row:1;justify-self:end;align-self:start;display:flex;align-items:center;gap:8px;margin:0}
+.milestone-controls .field{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0;white-space:nowrap}
+.milestone-controls select{min-width:130px}
+.milestone-top>.milestone-age-tag{grid-column:1/-1;grid-row:2;justify-self:start}
+.milestone>.dev-interpretation,.milestone>.percentile-missing{grid-column:1/-1}
+@media(max-width:600px){
+ .milestone{grid-template-columns:minmax(0,1fr)}
+ .milestone-top>div:first-child{grid-column:1;grid-row:1}
+ .milestone-controls{grid-column:1;grid-row:2;justify-self:start;flex-wrap:wrap}
+ .milestone-top>.milestone-age-tag{grid-column:1;grid-row:3}
+}
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="17" r="11"/><path d="M16 10v7l5 3M12 2h8M16 2v4"/></svg></div><div><h1>ONTIME</h1><small>Clinical findings · Facial morphology · References</small></div></div><div class="actions"><button class="btn" id="resetBtn">New case</button><button class="btn" id="exportBtn">Export case</button></div></header>
