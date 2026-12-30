@@ -90,6 +90,14 @@
  .milestone-controls{grid-row:2;flex-wrap:wrap}
  .milestone-age-message{grid-row:3}
 }
+
+/* Force all three milestone elements to remain on the same row at every viewport width. */
+.milestone{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(190px,auto)!important;column-gap:14px;row-gap:0;align-items:center}
+.milestone-question{grid-column:1!important;grid-row:1!important;min-width:0}
+.milestone-controls{grid-column:2!important;grid-row:1!important;justify-self:center;align-self:center;display:flex;align-items:center;gap:8px;margin:0!important;flex-wrap:nowrap}
+.milestone-controls select{min-width:130px}
+.milestone-age-message{grid-column:3!important;grid-row:1!important;justify-self:end;align-self:center;text-align:right;min-width:0}
+.milestone>.dev-interpretation,.milestone>.percentile-missing{grid-column:1/-1!important;grid-row:auto}
 </style></head>
 <body><main class="shell">
 <header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="16" cy="17" r="11"/><path d="M16 10v7l5 3M12 2h8M16 2v4"/></svg></div><div><h1>ONTIME</h1><small>Clinical findings · Facial morphology · References</small></div></div><div class="actions"><button class="btn" id="resetBtn">New case</button><button class="btn" id="exportBtn">Export case</button></div></header>
